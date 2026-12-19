@@ -4,24 +4,27 @@ import requestsRouter from "./routes/requests.js";
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
-app.use("/api/requests", requestsRouter);
 
+// Routes
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", uptime: process.uptime() });
 });
 
-// api requests
-app.get("/api/requests", async (req, res) => {});
+app.use("/api/requests", requestsRouter);
 
-app.get("/api/requests/:id", async (req, res) => {});
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
 
-app.post("/api/requests", async (req, res) => {});
-
-app.patch("/api/requests/:id", async (req, res) => {});
-
-app.delete("/api/requests/:id", async (req, res) => {});
+// Central error handler (must be last, takes 4 parameters)
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong on the server" });
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
